@@ -60,20 +60,33 @@
   document.getElementById('wl-only').checked = state.wlOnly;
 
   const computeRow = (r) => {
+    const isDefaultSandbox = state.baseOverride === 0 && Math.abs(state.gw - (data.model?.growth_weight ?? 0.45)) < 1e-6 && Math.abs(state.cb - 0.04) < 1e-6;
     const mult = state.baseOverride > 0 ? state.baseOverride : (r.peer_multiple ?? 0.25);
+    const rate = r.airdrop_rate ?? 0.1;
+    if (isDefaultSandbox) {
+      return {
+        ...r,
+        calc_mult: mult,
+        calc_implied: r.implied_value_usd,
+        calc_bear: r.bear_usd ?? Math.max(1, Math.round(r.implied_value_usd * 0.65)),
+        calc_bull: r.bull_usd ?? Math.max(1, Math.round(r.implied_value_usd * 1.55)),
+        calc_airdrop: r.est_airdrop_usd ?? Math.max(1, Math.round(r.implied_value_usd * rate)),
+      };
+    }
     const rawG = r.change_7d ?? 0;
     const gPct = Math.min(120, Math.max(-60, rawG));
     const gMult = 1 + (gPct / 100) * state.gw;
     const cMult = 1 + Math.min(Math.max((r.chains?.length || 1) - 1, 0), 5) * state.cb;
     const mMult = r.maturity_multiplier ?? 0.8;
-    const implied = Math.max(1, Math.round(r.tvl_usd * mult * gMult * mMult * cMult));
+    const sMult = r.scale_multiplier ?? 1.0;
+    const implied = Math.max(1, Math.round(r.tvl_usd * mult * sMult * gMult * mMult * cMult));
     return {
       ...r,
       calc_mult: mult,
       calc_implied: implied,
       calc_bear: Math.max(1, Math.round(implied * 0.65)),
       calc_bull: Math.max(1, Math.round(implied * 1.55)),
-      calc_airdrop: Math.max(1, Math.round(implied * 0.1)),
+      calc_airdrop: Math.max(1, Math.round(implied * rate)),
     };
   };
 
@@ -121,9 +134,9 @@
       </div>
       <div class="factors">
         <div class="factor">Peer Multiple: <strong>${row.calc_mult.toFixed(2)}x</strong></div>
-        <div class="factor">Growth Mult: <strong>${(row.growth_multiplier ?? 1).toFixed(2)}x</strong></div>
-        <div class="factor">Chain Breadth: <strong>${(row.chain_multiplier ?? 1).toFixed(2)}x</strong></div>
-        <div class="factor">Est. 10% Airdrop: <strong>${fmtUsd(row.calc_airdrop)}</strong></div>
+        <div class="factor">Scale Elasticity: <strong>${(row.scale_multiplier ?? 1).toFixed(2)}x</strong></div>
+        <div class="factor">Growth / Chain: <strong>${(row.growth_multiplier ?? 1).toFixed(2)}x · ${(row.chain_multiplier ?? 1).toFixed(2)}x</strong></div>
+        <div class="factor">Est. ${Math.round((row.airdrop_rate ?? 0.1) * 100)}% Airdrop (${row.confidence || 'Medium'}): <strong>${fmtUsd(row.calc_airdrop)}</strong></div>
       </div>
       <h3 style="font-size:13px;margin-bottom:8px;">Actionable Farm Plan</h3>
       <ul class="steps">${stepsHtml}</ul>
