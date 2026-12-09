@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Token Launch Radar · Peer-Calibrated Terminal</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <div class="kicker">PRE-TOKEN VALUATION TERMINAL · RADAR-2 CALIBRATED</div>
+        <h1>Token Launch Radar</h1>
+        <p class="sub" id="meta-line">Loading snapshot…</p>
+      </div>
+      <nav class="tabs" aria-label="Views">
+        <button class="tab active" data-view="radar">Pre-Token Radar</button>
+        <button class="tab" data-view="live">Live-Token Anchors</button>
+        <button class="tab" data-view="sandbox">Model Sandbox</button>
+      </nav>
+    </header>
+
+    <section class="kpis" id="kpi-bar"></section>
+
+    <section class="toolbar" id="toolbar">
+      <input id="q" type="search" placeholder="Search protocol, slug, category, chain…" />
+      <label class="toggle"><input type="checkbox" id="wl-only" /> Watchlist Only</label>
+      <select id="cat-filter"><option value="">All Categories</option></select>
+      <select id="chain-filter"><option value="">All Chains</option></select>
+      <select id="sort-by">
+        <option value="implied">Sort: Implied Value</option>
+        <option value="tvl">Sort: TVL</option>
+        <option value="growth">Sort: 7d Growth</option>
+        <option value="airdrop">Sort: Est. Airdrop</option>
+      </select>
+    </section>
+
+    <main class="workspace" id="view-radar">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Protocol</th>
+              <th>Category</th>
+              <th>Chains</th>
+              <th class="num">TVL</th>
+              <th class="num">7d</th>
+              <th class="num">Peer Mult</th>
+              <th class="num">Implied Value</th>
+              <th class="num">Est. Airdrop</th>
+            </tr>
+          </thead>
+          <tbody id="radar-body"></tbody>
+        </table>
+      </div>
+      <aside class="detail" id="detail-panel" hidden></aside>
+    </main>
+
+    <section class="panel" id="view-live" hidden>
+      <div class="panel-head">
+        <h2>Live-Token Peer Anchors</h2>
+        <p>Market MCap/TVL multiples from traded protocols used to calibrate category benchmarks.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protocol</th>
+              <th>Category</th>
+              <th>Chains</th>
+              <th class="num">TVL</th>
+              <th class="num">Market Cap</th>
+              <th class="num">MCap / TVL</th>
+              <th class="num">7d</th>
+            </tr>
+          </thead>
+          <tbody id="live-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="view-sandbox" hidden>
+      <div class="panel-head">
+        <h2>Interactive Model Sandbox</h2>
+        <p>Override model weights in real time to stress-test implied valuations and rankings.</p>
+      </div>
+      <div class="sandbox-grid">
+        <label>Peer Multiple Override (0 = category calibrated): <strong id="v-base">0.00x</strong>
+          <input type="range" id="s-base" min="0" max="1.2" step="0.05" value="0" />
+        </label>
+        <label>Growth Weight: <strong id="v-gw">0.50</strong>
+          <input type="range" id="s-gw" min="0" max="1.5" step="0.05" value="0.5" />
+        </label>
+        <label>Chain Breadth Bonus / Chain: <strong id="v-cb">4.0%</strong>
+          <input type="range" id="s-cb" min="0" max="0.1" step="0.01" value="0.04" />
+        </label>
+        <button class="btn" id="reset-sandbox">Reset Calibrated Defaults</button>
+      </div>
+    </section>
+  </div>
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
