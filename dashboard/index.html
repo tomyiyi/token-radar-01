@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Token Launch Radar · Peer-Calibrated Terminal</title>
+  <title>Token Launch Radar · Radar-3 Peer-Calibrated Terminal</title>
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div>
-        <div class="kicker">PRE-TOKEN VALUATION TERMINAL · RADAR-2 CALIBRATED</div>
+        <div class="kicker">PRE-TOKEN VALUATION TERMINAL · RADAR-3 CALIBRATED</div>
         <h1>Token Launch Radar</h1>
         <p class="sub" id="meta-line">Loading snapshot…</p>
       </div>
@@ -61,7 +61,7 @@
     <section class="panel" id="view-live" hidden>
       <div class="panel-head">
         <h2>Live-Token Peer Anchors</h2>
-        <p>Market MCap/TVL multiples from traded protocols used to calibrate category benchmarks.</p>
+        <p>Market MCap/TVL multiples from traded protocols used to calibrate category benchmarks via Bayesian shrinkage.</p>
       </div>
       <div class="table-wrap">
         <table>
@@ -84,14 +84,14 @@
     <section class="panel" id="view-sandbox" hidden>
       <div class="panel-head">
         <h2>Interactive Model Sandbox</h2>
-        <p>Override model weights in real time to stress-test implied valuations and rankings.</p>
+        <p>Override radar-3-calibrated parameters in real time to stress-test implied valuations, scale elasticity, and rankings.</p>
       </div>
       <div class="sandbox-grid">
         <label>Peer Multiple Override (0 = category calibrated): <strong id="v-base">0.00x</strong>
           <input type="range" id="s-base" min="0" max="1.2" step="0.05" value="0" />
         </label>
-        <label>Growth Weight: <strong id="v-gw">0.50</strong>
-          <input type="range" id="s-gw" min="0" max="1.5" step="0.05" value="0.5" />
+        <label>Growth Weight: <strong id="v-gw">0.45</strong>
+          <input type="range" id="s-gw" min="0" max="1.5" step="0.05" value="0.45" />
         </label>
         <label>Chain Breadth Bonus / Chain: <strong id="v-cb">4.0%</strong>
           <input type="range" id="s-cb" min="0" max="0.1" step="0.01" value="0.04" />

@@ -9,11 +9,15 @@
     if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
     return '$' + Math.round(n);
   };
+
   const fmtPct = (n) => {
     if (n === null || n === undefined) return '—';
     const v = Number(n);
     return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
   };
+
+  const defaultGw = data.model?.growth_weight ?? 0.45;
+  const defaultCb = data.model?.chain_step ?? 0.04;
 
   const state = {
     view: 'radar',
@@ -24,8 +28,8 @@
     sort: 'implied',
     selectedSlug: null,
     baseOverride: 0,
-    gw: data.model?.growth_weight ?? 0.5,
-    cb: 0.04,
+    gw: defaultGw,
+    cb: defaultCb,
   };
 
   const parseHash = () => {
@@ -39,28 +43,33 @@
   parseHash();
 
   document.getElementById('meta-line').textContent =
-    `Snapshot ${data.as_of} · ${data.board_size} pre-token protocols · ${data.watchlist_size}/${data.watchlist_size} watchlist covered · ${data.live_size} live anchors`;
+    `Snapshot ${data.as_of} · ${data.model_version || 'radar-3-calibrated'} · ${data.board_size} pre-token protocols · ${data.watchlist_size}/${data.watchlist_size} watchlist covered · ${data.live_size} live anchors`;
 
   const cats = [...new Set(data.rows.map((r) => r.category).filter(Boolean))].sort();
   const catSel = document.getElementById('cat-filter');
   cats.forEach((c) => {
-    const o = document.createElement('option');
-    o.value = c; o.textContent = c;
-    catSel.appendChild(o);
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    catSel.appendChild(opt);
   });
 
   const chains = [...new Set(data.rows.flatMap((r) => r.chains || []))].sort();
   const chainSel = document.getElementById('chain-filter');
   chains.forEach((c) => {
-    const o = document.createElement('option');
-    o.value = c; o.textContent = c;
-    chainSel.appendChild(o);
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    chainSel.appendChild(opt);
   });
 
   document.getElementById('wl-only').checked = state.wlOnly;
 
   const computeRow = (r) => {
-    const isDefaultSandbox = state.baseOverride === 0 && Math.abs(state.gw - (data.model?.growth_weight ?? 0.45)) < 1e-6 && Math.abs(state.cb - 0.04) < 1e-6;
+    const isDefaultSandbox =
+      state.baseOverride === 0 &&
+      Math.abs(state.gw - defaultGw) < 1e-6 &&
+      Math.abs(state.cb - defaultCb) < 1e-6;
     const mult = state.baseOverride > 0 ? state.baseOverride : (r.peer_multiple ?? 0.25);
     const rate = r.airdrop_rate ?? 0.1;
     if (isDefaultSandbox) {
@@ -91,7 +100,7 @@
   };
 
   const renderKpis = (rows) => {
-    const totalImplied = rows.reduce((s, r) => s + r.calc_implied, 0);
+    const totalImplied = rows.reduce((sum, r) => sum + r.calc_implied, 0);
     const wlCount = rows.filter((r) => r.watchlist).length;
     const gMult = data.global_peer_multiple ?? 0.25;
     document.getElementById('kpi-bar').innerHTML = `
@@ -121,7 +130,7 @@
     panel.innerHTML = `
       <div class="detail-head">
         <div>
-          <div class="kicker">RANK #${row.rank} · ${(row.category || 'DeFi').toUpperCase()}</div>
+          <div class="kicker">RANK #${row.rank} · ${(row.category || 'DeFi').toUpperCase()} · ${row.confidence || 'Medium'} CONFIDENCE</div>
           <h2>${row.name}</h2>
           <div class="sub">${(row.chains || []).join(', ')} · TVL ${fmtUsd(row.tvl_usd)}</div>
         </div>
@@ -136,7 +145,7 @@
         <div class="factor">Peer Multiple: <strong>${row.calc_mult.toFixed(2)}x</strong></div>
         <div class="factor">Scale Elasticity: <strong>${(row.scale_multiplier ?? 1).toFixed(2)}x</strong></div>
         <div class="factor">Growth / Chain: <strong>${(row.growth_multiplier ?? 1).toFixed(2)}x · ${(row.chain_multiplier ?? 1).toFixed(2)}x</strong></div>
-        <div class="factor">Est. ${Math.round((row.airdrop_rate ?? 0.1) * 100)}% Airdrop (${row.confidence || 'Medium'}): <strong>${fmtUsd(row.calc_airdrop)}</strong></div>
+        <div class="factor">Est. ${Math.round((row.airdrop_rate ?? 0.1) * 100)}% Airdrop: <strong>${fmtUsd(row.calc_airdrop)}</strong></div>
       </div>
       <h3 style="font-size:13px;margin-bottom:8px;">Actionable Farm Plan</h3>
       <ul class="steps">${stepsHtml}</ul>
@@ -197,7 +206,9 @@
       };
     });
 
-    const selRow = state.selectedSlug ? rows.find((r) => r.slug === state.selectedSlug) || data.rows.map(computeRow).find((r) => r.slug === state.selectedSlug) : null;
+    const selRow = state.selectedSlug
+      ? rows.find((r) => r.slug === state.selectedSlug) || data.rows.map(computeRow).find((r) => r.slug === state.selectedSlug)
+      : null;
     renderDetail(selRow);
 
     document.getElementById('live-body').innerHTML = (data.live || []).map((l) => {
@@ -240,10 +251,15 @@
     render();
   };
   document.getElementById('reset-sandbox').onclick = () => {
-    state.baseOverride = 0; state.gw = 0.5; state.cb = 0.04;
+    state.baseOverride = 0;
+    state.gw = defaultGw;
+    state.cb = defaultCb;
     document.getElementById('s-base').value = 0;
-    document.getElementById('s-gw').value = 0.5;
-    document.getElementById('s-cb').value = 0.04;
+    document.getElementById('s-gw').value = defaultGw;
+    document.getElementById('s-cb').value = defaultCb;
+    document.getElementById('v-base').textContent = '0.00x';
+    document.getElementById('v-gw').textContent = defaultGw.toFixed(2);
+    document.getElementById('v-cb').textContent = (defaultCb * 100).toFixed(1) + '%';
     render();
   };
 
